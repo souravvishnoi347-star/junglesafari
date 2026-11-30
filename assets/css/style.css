@@ -209,6 +209,50 @@ p { margin-bottom: 1rem; }
   to { transform: rotate(360deg); }
 }
 
+/* ---------- Site Header & Top Compliance Notice Bar ---------- */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+  transition: var(--transition);
+}
+
+.top-compliance-bar {
+  background: #1c4e2a; /* Rich, vibrant forest green matching inspiration */
+  color: #ffffff !important;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.45;
+  padding: 8px 18px;
+  text-align: center;
+  letter-spacing: 0.25px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  position: relative;
+  z-index: 1001;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site-header .navbar {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+}
+
+@media (max-width: 768px) {
+  .top-compliance-bar {
+    font-size: 0.76rem;
+    padding: 6px 12px;
+    line-height: 1.35;
+    letter-spacing: 0.15px;
+  }
+}
+
 /* ---------- Navbar (Fixed & Horizontal) ---------- */
 .navbar {
   position: fixed;
