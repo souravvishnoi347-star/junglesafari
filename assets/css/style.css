@@ -2856,4 +2856,66 @@ p { margin-bottom: 1rem; }
   .cert-modal-body img {
     max-height: 60vh !important;
   }
+
+  /* Hide round floating buttons on mobile and show full-width booking bar */
+  .call-float,
+  .whatsapp-float {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: 64px;
+  }
+
+  .mobile-booking-bar {
+    display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 9999;
+    align-items: stretch;
+    background: #ffffff;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mobile-booking-bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 13px 10px;
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    letter-spacing: 0.15px;
+    transition: opacity 0.2s ease;
+  }
+
+  .mobile-booking-bar a:active {
+    opacity: 0.85;
+  }
+
+  .mobile-booking-bar .mobile-btn-call {
+    flex: 0.85;
+    background: #ffffff;
+    color: #121820 !important;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .mobile-booking-bar .mobile-btn-whatsapp {
+    flex: 1.15;
+    background: #23a854;
+    color: #ffffff !important;
+    border-top: 1px solid #1f964a;
+  }
+}
+
+/* Desktop default: hide mobile bottom booking bar */
+.mobile-booking-bar {
+  display: none;
 }
