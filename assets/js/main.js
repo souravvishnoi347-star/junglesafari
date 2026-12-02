@@ -364,4 +364,146 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  /* ---------- Interactive Zone & Gallery Picture Slider Viewer ---------- */
+  const slideImages = Array.from(
+    document.querySelectorAll('.sighting-card img, .board-card img, .gallery-card .gallery-thumb-wrap img')
+  );
+
+  if (slideImages.length) {
+    // Add modal DOM once
+    const modal = document.createElement('div');
+    modal.className = 'photo-slider-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Picture Viewer');
+    modal.innerHTML = `
+      <div class="slider-topbar">
+        <span class="slider-counter" id="sliderCounter">1 / ${slideImages.length}</span>
+        <button class="slider-close" id="sliderCloseBtn" aria-label="Close Picture Viewer">&times;</button>
+      </div>
+      <div class="slider-stage" id="sliderStage">
+        <button class="slider-nav-btn slider-prev" id="sliderPrevBtn" aria-label="Previous Picture">&#8249;</button>
+        <img src="" alt="" class="slider-main-img" id="sliderMainImg">
+        <button class="slider-nav-btn slider-next" id="sliderNextBtn" aria-label="Next Picture">&#8250;</button>
+      </div>
+      <div class="slider-caption-bar">
+        <div class="slider-caption-title" id="sliderCaptionTitle"></div>
+        <p class="slider-caption-desc" id="sliderCaptionDesc"></p>
+      </div>
+      <div class="slider-thumbs" id="sliderThumbs"></div>
+    `;
+    document.body.appendChild(modal);
+
+    const mainImg = document.getElementById('sliderMainImg');
+    const counter = document.getElementById('sliderCounter');
+    const titleEl = document.getElementById('sliderCaptionTitle');
+    const descEl = document.getElementById('sliderCaptionDesc');
+    const thumbsWrap = document.getElementById('sliderThumbs');
+    const closeBtn = document.getElementById('sliderCloseBtn');
+    const prevBtn = document.getElementById('sliderPrevBtn');
+    const nextBtn = document.getElementById('sliderNextBtn');
+    const stage = document.getElementById('sliderStage');
+
+    let currentIndex = 0;
+
+    // Build slide metadata and thumbnails
+    const slides = slideImages.map((img, idx) => {
+      const card = img.closest('.sighting-card, .board-card, .gallery-card');
+      const heading = card ? card.querySelector('h4') : null;
+      const para = card ? card.querySelector('p') : null;
+
+      // Make image clickable
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => openSlider(idx));
+
+      // Thumbnail
+      const thumb = document.createElement('img');
+      thumb.src = img.src;
+      thumb.alt = img.alt || '';
+      thumb.className = 'slider-thumb';
+      thumb.addEventListener('click', () => showSlide(idx));
+      thumbsWrap.appendChild(thumb);
+
+      return {
+        src: img.src,
+        alt: img.alt || 'Rajaji Safari Photo',
+        title: heading ? heading.textContent.trim() : (img.alt || 'Safari Photo'),
+        desc: para ? para.textContent.trim() : ''
+      };
+    });
+
+    const thumbEls = thumbsWrap.querySelectorAll('.slider-thumb');
+
+    const showSlide = (idx) => {
+      currentIndex = (idx + slides.length) % slides.length;
+      const item = slides[currentIndex];
+      mainImg.style.opacity = '0.35';
+      mainImg.src = item.src;
+      mainImg.alt = item.alt;
+      mainImg.onload = () => { mainImg.style.opacity = '1'; };
+      setTimeout(() => { mainImg.style.opacity = '1'; }, 120);
+
+      counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+
+      thumbEls.forEach((t, i) => {
+        const isActive = i === currentIndex;
+        t.classList.toggle('active', isActive);
+        if (isActive) {
+          t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    };
+
+    const openSlider = (idx = 0) => {
+      showSlide(idx);
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeSlider = () => {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+
+    // Hook up any "Open Picture Slider" buttons on the page
+    document.querySelectorAll('.btn-open-slider').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const startIdx = parseInt(btn.getAttribute('data-start') || '0', 10);
+        openSlider(isNaN(startIdx) ? 0 : startIdx);
+      });
+    });
+
+    prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(currentIndex - 1); });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showSlide(currentIndex + 1); });
+    closeBtn.addEventListener('click', closeSlider);
+
+    stage.addEventListener('click', (e) => {
+      if (e.target === stage) closeSlider();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.classList.contains('open')) return;
+      if (e.key === 'Escape') closeSlider();
+      if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+      if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+    });
+
+    // Touch swipe support for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) showSlide(currentIndex + 1);
+        else showSlide(currentIndex - 1);
+      }
+    }, { passive: true });
+  }
 });
